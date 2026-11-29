@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import { PageType } from './Navbar'
 import { useLanguage } from '../context/LanguageContext'
 
@@ -13,14 +13,35 @@ const initialForm = {
 
 interface ContactProps {
   onNavigate?: (page: PageType) => void
+  preselectedService?: string
 }
 
-export default function Contact({ onNavigate }: Readonly<ContactProps>) {
+export default function Contact({ onNavigate, preselectedService }: Readonly<ContactProps>) {
   const { t } = useLanguage()
-  const [form, setForm] = useState(initialForm)
+  const [form, setForm] = useState(() => ({
+    ...initialForm,
+    servicio: preselectedService || '',
+  }))
   const [submitting, setSubmitting] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [error, setError] = useState('')
+  const modalCloseRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (preselectedService) {
+      setForm((prev) => ({ ...prev, servicio: preselectedService }))
+    }
+  }, [preselectedService])
+
+  useEffect(() => {
+    if (!modalOpen) return
+    modalCloseRef.current?.focus()
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [modalOpen])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -199,17 +220,23 @@ export default function Contact({ onNavigate }: Readonly<ContactProps>) {
           className="modal-overlay active"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="thankYouModalTitle"
           tabIndex={-1}
           onClick={(e) => { if (e.target === e.currentTarget) closeModal() }}
-          onKeyDown={(e) => { if (e.key === 'Escape') closeModal() }}
         >
           <div className="modal-card">
-            <div className="modal-icon">
-              <i className="fas fa-check"></i>
+            <div className="modal-icon" aria-hidden="true">
+              <i className="fas fa-check" />
             </div>
-            <h4>{t.contact.modalTitle}</h4>
+            <h4 id="thankYouModalTitle">{t.contact.modalTitle}</h4>
             <p>{t.contact.modalText}</p>
-            <button type="button" className="btn-luxury btn-luxury-primary" style={{ padding: '0.75rem 2rem' }} onClick={closeModal}>
+            <button
+              ref={modalCloseRef}
+              type="button"
+              className="btn-luxury btn-luxury-primary"
+              style={{ padding: '0.75rem 2rem' }}
+              onClick={closeModal}
+            >
               {t.contact.modalClose}
             </button>
           </div>

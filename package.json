@@ -6,6 +6,8 @@
   "description": "Noema - Consultora de Investigación de Mercado & Inteligencia Estratégica en Paraguay",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "start": "vite preview --port 3000",
@@ -46,5 +48,5 @@
     "type": "git",
     "url": "git+https://github.com/ExeDevCentral/noema.git"
   },
-  "homepage": "https://noema-ivory.vercel.app"
+  "homepage": "https://noema.com.py"
 }

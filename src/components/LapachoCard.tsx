@@ -41,6 +41,7 @@ export default function LapachoCard({
   cardTag,
   title,
   description,
+  linkText,
   imageSrc,
   petalColor,
   onClick,
@@ -52,7 +53,10 @@ export default function LapachoCard({
       role="button"
       tabIndex={0}
       onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
-        if (e.key === 'Enter' || e.key === ' ') onClick?.()
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onClick?.()
+        }
       }}
     >
       {/* Background tree image with smooth wind breathing zoom */}
@@ -60,6 +64,9 @@ export default function LapachoCard({
         className="hero-card-bg-img"
         style={{ backgroundImage: `url('${imageSrc}')` }}
       />
+
+      {/* Specular editorial sheen following pointer */}
+      <div className="hero-card-sheen" aria-hidden="true" />
 
       {/* Drifting petals blown by wind from tree canopy on Hover */}
       <div className="lapacho-effects-layer" aria-hidden="true">
@@ -76,6 +83,11 @@ export default function LapachoCard({
         <span className="hero-card-tag">{cardTag}</span>
         <h2>{title}</h2>
         <p>{description}</p>
+        {linkText && (
+          <span className="hero-card-cta" aria-hidden="true">
+            {linkText}
+          </span>
+        )}
       </div>
     </TiltCard>
   )

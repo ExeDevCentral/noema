@@ -5,7 +5,23 @@
  */
 import { Resend } from 'resend';
 
-function escapeHtml(str) {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ALLOWED_ORIGINS = new Set([
+  'https://noema.com.py',
+  'https://www.noema.com.py',
+  'https://noema-ivory.vercel.app',
+  'http://localhost:3000',
+  'http://localhost:5173',
+]);
+
+export function resolveCorsOrigin(origin) {
+  if (typeof origin === 'string' && ALLOWED_ORIGINS.has(origin)) {
+    return origin;
+  }
+  return 'https://noema.com.py';
+}
+
+export function escapeHtml(str) {
   if (!str || typeof str !== 'string') return '';
   return str
     .replaceAll('&', '&amp;')
@@ -15,7 +31,7 @@ function escapeHtml(str) {
     .replaceAll("'", '&#039;');
 }
 
-function getServiceLabel(serviceKey) {
+export function getServiceLabel(serviceKey) {
   const serviceLabels = {
     campo: 'Servicio de Campo',
     integral: 'Servicio Integral de Investigación',
@@ -25,7 +41,37 @@ function getServiceLabel(serviceKey) {
   return serviceLabels[serviceKey] || escapeHtml(serviceKey) || 'Consulta General';
 }
 
-function buildNotificationHtml({ nombre, empresa, email, telefono, serviceLabel, mensaje, fechaEnvio }) {
+export function validateContactPayload(body) {
+  if (!body || typeof body !== 'object') {
+    return { ok: false, error: 'El cuerpo de la solicitud no es válido.' };
+  }
+
+  const nombre = typeof body.nombre === 'string' ? body.nombre.trim() : '';
+  const empresa = typeof body.empresa === 'string' ? body.empresa.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const telefono = typeof body.telefono === 'string' ? body.telefono.trim() : '';
+  const servicio = typeof body.servicio === 'string' ? body.servicio.trim() : '';
+  const mensaje = typeof body.mensaje === 'string' ? body.mensaje.trim() : '';
+
+  if (!nombre || !email || !mensaje) {
+    return { ok: false, error: 'Por favor complete todos los campos obligatorios.' };
+  }
+
+  if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+    return { ok: false, error: 'Por favor ingrese un correo electrónico válido.' };
+  }
+
+  if (nombre.length > 120 || empresa.length > 160 || telefono.length > 40 || mensaje.length > 4000) {
+    return { ok: false, error: 'Uno o más campos superan la longitud máxima permitida.' };
+  }
+
+  return {
+    ok: true,
+    data: { nombre, empresa, email, telefono, servicio, mensaje },
+  };
+}
+
+export function buildNotificationHtml({ nombre, empresa, email, telefono, serviceLabel, mensaje, fechaEnvio }) {
   const safeNombre = escapeHtml(nombre);
   const safeEmpresa = escapeHtml(empresa);
   const safeEmail = escapeHtml(email);
@@ -119,7 +165,7 @@ function buildNotificationHtml({ nombre, empresa, email, telefono, serviceLabel,
   `;
 }
 
-function buildAutoResponseHtml({ nombre, empresa, serviceLabel, mensaje }) {
+export function buildAutoResponseHtml({ nombre, empresa, serviceLabel, mensaje }) {
   const safeNombre = escapeHtml(nombre);
   const safeEmpresa = escapeHtml(empresa);
   const safeServiceLabel = escapeHtml(serviceLabel);
@@ -237,9 +283,12 @@ async function dispatchResendEmails(resend, config, payload) {
 
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const allowedOrigin = resolveCorsOrigin(req.headers?.origin);
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
@@ -258,10 +307,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { nombre, empresa, email, telefono, servicio, mensaje } = body;
-    if (!nombre || !email || !mensaje) {
-      return res.status(400).json({ error: 'Por favor complete todos los campos obligatorios.' });
+    const validation = validateContactPayload(body);
+    if (!validation.ok) {
+      return res.status(400).json({ error: validation.error });
     }
+
+    const { nombre, empresa, email, telefono, servicio, mensaje } = validation.data;
 
     const recipientEmail = process.env.NOTIFICATION_EMAIL || 'apikeynoema@gmail.com';
     const senderEmail = process.env.SENDER_EMAIL || 'onboarding@resend.dev';

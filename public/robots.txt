@@ -1,4 +1,4 @@
-# Robots.txt for NOEMA - Investigación y Estudios (https://www.noema.com.py)
+# Robots.txt for NOEMA - Investigación y Estudios (https://noema.com.py)
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -20,4 +20,4 @@ User-agent: DuckDuckBot
 Allow: /
 
 # Sitemap index
-Sitemap: https://www.noema.com.py/sitemap.xml
+Sitemap: https://noema.com.py/sitemap.xml

@@ -9,15 +9,21 @@ export default function BackToTop() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const handleScrollTop = () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+  }
+
   return (
     <button
       id="backToTopBtn"
+      type="button"
       className={`back-to-top-btn${visible ? ' visible' : ''}`}
       aria-label="Volver arriba"
       title="Volver arriba"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={handleScrollTop}
     >
-      <i className="fas fa-arrow-up"></i>
+      <i className="fas fa-arrow-up" aria-hidden="true" />
     </button>
   )
 }

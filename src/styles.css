@@ -4316,4 +4316,201 @@ select.form-control option {
   .banner-bg-image {
     animation: none;
   }
+
+  .hero-card-sheen {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: SKIP-TO-CONTENT & ERROR BOUNDARY
+   ========================================================================== */
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10000;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-full);
+  background: var(--terracotta);
+  color: #162330;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-lg);
+  transition: top 0.18s ease;
+}
+
+.skip-to-content:focus-visible {
+  top: 16px;
+  outline: 2px solid #FFFFFF;
+  outline-offset: 3px;
+}
+
+.error-boundary-fallback {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+.error-boundary-card {
+  max-width: 520px;
+  width: 100%;
+  padding: 2.5rem 2rem;
+  border-radius: var(--radius-md);
+  background: rgba(22, 35, 48, 0.92);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.error-boundary-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--terracotta-light);
+  margin-bottom: 0.75rem;
+}
+
+.error-boundary-title {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  color: #FFFFFF;
+  margin: 0 0 0.75rem 0;
+}
+
+.error-boundary-desc {
+  font-size: 0.95rem;
+  color: var(--text-body);
+  line-height: 1.6;
+  margin: 0 0 1.5rem 0;
+}
+
+.error-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   EDITORIAL BILINGUAL SWITCHER (ES / GN)
+   ========================================================================== */
+.lang-switcher-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.36rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(232, 191, 172, 0.28);
+  color: rgba(243, 239, 234, 0.72);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.lang-switcher-pill:hover {
+  background: rgba(200, 138, 110, 0.18);
+  border-color: rgba(232, 191, 172, 0.55);
+}
+
+.lang-switcher-pill:active {
+  transform: scale(0.96);
+}
+
+.lang-switcher-pill .lang-code {
+  transition: color var(--transition-fast);
+}
+
+.lang-switcher-pill .lang-code.active {
+  color: var(--terracotta-light);
+  font-weight: 700;
+}
+
+.lang-switcher-pill .lang-sep {
+  opacity: 0.4;
+}
+
+/* ==========================================================================
+   LAPACHO SPECULAR PRINT SHEEN & EDITORIAL CARD CTA
+   ========================================================================== */
+.hero-card-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 232, 214, 0.16),
+    transparent 62%
+  );
+  transition: opacity 0.35s ease;
+}
+
+.hero-nav-card:hover .hero-card-sheen {
+  opacity: 1;
+}
+
+.hero-card-cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--terracotta-light);
+  opacity: 0.88;
+  transform: translateX(0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.hero-nav-card:hover .hero-card-cta,
+.hero-nav-card:focus-visible .hero-card-cta {
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+/* ==========================================================================
+   SERVICES CONTEXTUAL CTA
+   ========================================================================== */
+.work-mode-cta-btn {
+  margin-top: 1.5rem;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: rgba(200, 138, 110, 0.14);
+  border: 1px solid rgba(232, 191, 172, 0.34);
+  color: #FAF8F5;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.work-mode-cta-btn:hover {
+  background: rgba(200, 138, 110, 0.28);
+  border-color: rgba(232, 191, 172, 0.6);
+  transform: translateY(-1px);
+}
+
+.work-mode-cta-btn i {
+  transition: transform var(--transition-fast);
+}
+
+.work-mode-cta-btn:hover i {
+  transform: translateX(3px);
 }

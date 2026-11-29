@@ -2,11 +2,11 @@ import { PageType } from './Navbar'
 import { useLanguage } from '../context/LanguageContext'
 
 interface ServicesProps {
-  onNavigate?: (page: PageType) => void
+  onNavigate?: (page: PageType, serviceKey?: string) => void
 }
 
 export default function Services({ onNavigate }: Readonly<ServicesProps>) {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
 
   return (
     <div className="page-view services-page-view">
@@ -66,11 +66,20 @@ export default function Services({ onNavigate }: Readonly<ServicesProps>) {
                   <ul className="work-mode-checklist">
                     {t.services.mode1Items.map((item) => (
                       <li key={item}>
-                        <i className="fas fa-check check-icon" />
+                        <i className="fas fa-check check-icon" aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
+
+                  <button
+                    type="button"
+                    className="work-mode-cta-btn"
+                    onClick={() => onNavigate?.('contacto', 'campo')}
+                  >
+                    <span>{language === 'gn' ? 'Eporandu Kóga Rembiapo rehe' : 'Consultar por Servicio de Campo'}</span>
+                    <i className="fas fa-arrow-right" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
 
@@ -81,7 +90,7 @@ export default function Services({ onNavigate }: Readonly<ServicesProps>) {
                 <div className="work-mode-top-block">
                   <div className="work-mode-header-aligned">
                     <div className="work-mode-icon-box">
-                      <i className="fas fa-diagram-project" />
+                      <i className="fas fa-diagram-project" aria-hidden="true" />
                     </div>
                     <h3 className="work-mode-title-aligned">{t.services.mode2Title}</h3>
                   </div>
@@ -98,11 +107,20 @@ export default function Services({ onNavigate }: Readonly<ServicesProps>) {
                   <ul className="work-mode-checklist">
                     {t.services.mode2Items.map((item) => (
                       <li key={item}>
-                        <i className="fas fa-check check-icon" />
+                        <i className="fas fa-check check-icon" aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
+
+                  <button
+                    type="button"
+                    className="work-mode-cta-btn"
+                    onClick={() => onNavigate?.('contacto', 'integral')}
+                  >
+                    <span>{language === 'gn' ? 'Eporandu Tembiapo Tuichakue rehe' : 'Consultar por Servicio Integral'}</span>
+                    <i className="fas fa-arrow-right" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
             </div>
@@ -114,7 +132,7 @@ export default function Services({ onNavigate }: Readonly<ServicesProps>) {
                 className="btn-back-home"
                 onClick={() => onNavigate?.('inicio')}
               >
-                <i className="fas fa-arrow-left" /> Volver al inicio
+                <i className="fas fa-arrow-left" aria-hidden="true" /> Volver al inicio
               </button>
             </div>
           </div>

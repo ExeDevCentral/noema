@@ -47,7 +47,7 @@ const navItems: NavItemConfig[] = [
 export default function Navbar({ activePage, setActivePage }: Readonly<NavbarProps>) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const { t } = useLanguage()
+  const { language, toggleLanguage, t } = useLanguage()
 
   // Track scroll position for sticky glassmorphism effect
   useEffect(() => {
@@ -93,7 +93,8 @@ export default function Navbar({ activePage, setActivePage }: Readonly<NavbarPro
   const handleNavClick = useCallback((page: PageType) => {
     setActivePage(page)
     setMenuOpen(false)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
   }, [setActivePage])
 
   return (
@@ -130,6 +131,19 @@ export default function Navbar({ activePage, setActivePage }: Readonly<NavbarPro
 
           {/* Right Header Actions */}
           <div className="nav-actions-group">
+            {/* Bilingual ES / Guaraní Editorial Switcher */}
+            <button
+              type="button"
+              className="lang-switcher-pill"
+              onClick={toggleLanguage}
+              aria-label={language === 'es' ? 'Cambiar idioma a Guaraní' : 'Cambiar idioma a Español'}
+              title={language === 'es' ? 'Ver en Guaraní (Aváñeʼẽ)' : 'Ver en Español'}
+            >
+              <span className={`lang-code${language === 'es' ? ' active' : ''}`}>ES</span>
+              <span className="lang-sep" aria-hidden="true">/</span>
+              <span className={`lang-code${language === 'gn' ? ' active' : ''}`}>GN</span>
+            </button>
+
             {/* Mobile Hamburger Toggle Button */}
             <button
               type="button"

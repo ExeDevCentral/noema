@@ -8,7 +8,7 @@ export default function FloatingWhatsApp() {
       aria-label="Escríbenos por WhatsApp"
       title="Escríbenos por WhatsApp"
     >
-      <i className="fa-brands fa-whatsapp"></i>
+      <i className="fa-brands fa-whatsapp" aria-hidden="true" />
     </a>
   )
 }
